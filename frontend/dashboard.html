@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CloudVault – Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="10" fill="#5F6DF0"/>
+      <path d="M10 26c0-4.4 3.6-8 8-8h4a6 6 0 0 0 0-12H14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="28" cy="26" r="6" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="2.5"/>
+      <path d="M26 26l1.5 1.5L30 24" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>CloudVault</span>
+  </div>
+
+  <!-- Upload Button -->
+  <button class="sidebar-upload-btn" onclick="triggerUpload()">
+    <span>+</span> Upload Files
+  </button>
+
+  <!-- Nav -->
+  <nav class="sidebar-nav">
+    <a class="nav-item active" data-view="myfiles" onclick="switchView('myfiles')">
+      <svg viewBox="0 0 24 24"><path d="M3 7c0-1.1.9-2 2-2h6l2 2h6c1.1 0 2 .9 2 2v9c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V7z"/></svg>
+      My Files
+    </a>
+    <a class="nav-item" data-view="shared" onclick="switchView('shared')">
+      <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      Shared with Me
+    </a>
+    <a class="nav-item" data-view="recent" onclick="switchView('recent')">
+      <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 1 0 0 18A9 9 0 0 0 13 3zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7zm.5-11H12v6l5.25 3.15.75-1.23-4.5-2.67V8z"/></svg>
+      Recent
+    </a>
+    <a class="nav-item" data-view="starred" onclick="switchView('starred')">
+      <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+      Starred
+    </a>
+    <a class="nav-item" data-view="trash" onclick="switchView('trash')">
+      <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+      Trash
+    </a>
+  </nav>
+
+  <!-- Storage Meter -->
+  <div class="storage-widget">
+    <div class="storage-label">
+      <span>Storage</span>
+      <span id="storageText">— / 5 GB</span>
+    </div>
+    <div class="storage-bar">
+      <div class="storage-fill" id="storageFill" style="width:0%"></div>
+    </div>
+    <div class="storage-pct" id="storagePct">0% used</div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN
+════════════════════════════════════════════════ -->
+<main class="main">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input type="text" id="searchInput" placeholder="Search files, folders, tags…" oninput="handleSearch(this.value)" />
+      <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none">✕</button>
+    </div>
+
+    <!-- Topbar Actions -->
+    <div class="topbar-actions">
+      <button class="icon-btn" title="New Folder" onclick="openNewFolderModal()">
+        <svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"/></svg>
+      </button>
+      <button class="icon-btn" id="viewToggleBtn" title="Toggle view" onclick="toggleView()">
+        <svg id="viewIcon" viewBox="0 0 24 24"><path d="M3 5v14h18V5H3zm4 12H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V7h2v2zm12 8H9v-2h10v2zm0-4H9v-2h10v2zm0-4H9V7h10v2z"/></svg>
+      </button>
+      <button class="icon-btn" title="Sort" onclick="openSortMenu()">
+        <svg viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg>
+      </button>
+
+      <!-- Profile -->
+      <div class="profile-menu-wrap">
+        <button class="profile-btn" onclick="toggleProfileMenu()">
+          <div class="avatar" id="topAvatar">?</div>
+          <span id="topName">Loading…</span>
+          <svg viewBox="0 0 24 24" width="16"><path d="M7 10l5 5 5-5z"/></svg>
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="pd-user">
+            <div class="avatar lg" id="pdAvatar">?</div>
+            <div>
+              <div class="pd-name" id="pdName">–</div>
+              <div class="pd-email" id="pdEmail">–</div>
+            </div>
+          </div>
+          <hr/>
+          <button onclick="openSettings()">⚙️ Settings</button>
+          <button onclick="logout()">🚪 Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb" id="breadcrumb">
+    <span class="crumb active" onclick="navigateToRoot()">My Files</span>
+  </div>
+
+  <!-- Sort Menu -->
+  <div class="sort-menu" id="sortMenu" style="display:none">
+    <button onclick="setSort('createdAt','desc')">📅 Date (Newest)</button>
+    <button onclick="setSort('createdAt','asc')">📅 Date (Oldest)</button>
+    <button onclick="setSort('displayName','asc')">🔤 Name (A–Z)</button>
+    <button onclick="setSort('displayName','desc')">🔤 Name (Z–A)</button>
+    <button onclick="setSort('fileSize','desc')">📦 Size (Largest)</button>
+    <button onclick="setSort('fileSize','asc')">📦 Size (Smallest)</button>
+  </div>
+
+  <!-- Dropzone Banner -->
+  <div class="dropzone-banner" id="dropzone">
+    <div class="dz-inner">
+      <svg viewBox="0 0 48 48" width="48" height="48"><path d="M40 20c0-7.7-6.3-14-14-14-5.7 0-10.6 3.4-12.9 8.4C9.3 15 6 18.7 6 23c0 5 4 9 9 9h25c4.4 0 8-3.6 8-8 0-4.2-3.2-7.6-7.3-7.9L40 20zm-22 5l6-6 6 6h-4v8h-4v-8h-4z" fill="currentColor"/></svg>
+      <span>Drop files here to upload</span>
+    </div>
+  </div>
+
+  <!-- Content Area -->
+  <div class="content-area">
+    <!-- Section title -->
+    <div class="section-header">
+      <h2 class="section-title" id="sectionTitle">My Files</h2>
+      <div class="item-count" id="itemCount"></div>
+    </div>
+
+    <!-- Folders Grid -->
+    <div id="foldersContainer"></div>
+
+    <!-- Files Grid / List -->
+    <div id="filesContainer"></div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="empty-icon" id="emptyIcon">📂</div>
+      <div class="empty-title" id="emptyTitle">No files yet</div>
+      <div class="empty-sub" id="emptySub">Upload your first file to get started</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════
+     UPLOAD PROGRESS PANEL
+════════════════════════════════════════════════ -->
+<div class="upload-panel" id="uploadPanel" style="display:none">
+  <div class="up-header">
+    <span id="upTitle">Uploading…</span>
+    <button onclick="closeUploadPanel()">✕</button>
+  </div>
+  <div id="upItems"></div>
+</div>
+
+<!-- Hidden file input -->
+<input type="file" id="fileInput" multiple style="display:none" onchange="handleFileSelect(this.files)"/>
+
+<!-- ═══════════════════════════════════════════════
+     MODALS
+════════════════════════════════════════════════ -->
+
+<!-- New Folder Modal -->
+<div class="modal-overlay" id="newFolderModal" onclick="closeModal('newFolderModal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3>New Folder</h3><button onclick="closeModal('newFolderModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="text" id="folderNameInput" class="modal-input" placeholder="Folder name" maxlength="100"/>
+      <div class="color-row" id="folderColorRow">
+        <span>Color:</span>
+        <button class="color-dot" style="background:#5F6DF0" data-color="#5F6DF0" onclick="selectFolderColor(this)"></button>
+        <button class="color-dot" style="background:#EC4899" data-color="#EC4899" onclick="selectFolderColor(this)"></button>
+        <button class="color-dot" style="background:#F59E0B" data-color="#F59E0B" onclick="selectFolderColor(this)"></button>
+        <button class="color-dot" style="background:#10B981" data-color="#10B981" onclick="selectFolderColor(this)"></button>
+        <button class="color-dot" style="background:#EF4444" data-color="#EF4444" onclick="selectFolderColor(this)"></button>
+        <button class="color-dot" style="background:#8B5CF6" data-color="#8B5CF6" onclick="selectFolderColor(this)"></button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('newFolderModal')">Cancel</button>
+      <button class="btn-primary" onclick="createFolder()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Modal -->
+<div class="modal-overlay" id="renameModal" onclick="closeModal('renameModal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3>Rename</h3><button onclick="closeModal('renameModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="text" id="renameInput" class="modal-input" placeholder="New name" maxlength="200"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('renameModal')">Cancel</button>
+      <button class="btn-primary" onclick="submitRename()">Rename</button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal-overlay" id="shareModal" onclick="closeModal('shareModal')">
+  <div class="modal-box wide" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3>Share File</h3><button onclick="closeModal('shareModal')">✕</button></div>
+    <div class="modal-body">
+      <!-- Share by email -->
+      <div class="share-section">
+        <label>Share with a person</label>
+        <div class="share-email-row">
+          <input type="email" id="shareEmailInput" class="modal-input" placeholder="Email address"/>
+          <button class="btn-primary sm" onclick="shareWithUser()">Share</button>
+        </div>
+      </div>
+      <!-- Shared users list -->
+      <div id="sharedUsersList" class="shared-users"></div>
+      <hr style="border-color:#2A2D3E; margin:20px 0"/>
+      <!-- Share link -->
+      <div class="share-section">
+        <label>Shareable link</label>
+        <div class="link-expiry-row">
+          <select id="shareLinkExpiry" class="modal-select">
+            <option value="">No expiry</option>
+            <option value="1">1 hour</option>
+            <option value="24">24 hours</option>
+            <option value="168">7 days</option>
+            <option value="720">30 days</option>
+          </select>
+          <button class="btn-primary sm" onclick="generateLink()">Generate</button>
+        </div>
+        <div id="generatedLinkWrap" style="display:none">
+          <div class="link-display">
+            <input type="text" id="generatedLink" readonly class="modal-input"/>
+            <button class="btn-ghost sm" onclick="copyLink()">📋 Copy</button>
+          </div>
+          <button class="btn-danger xs" onclick="revokeLink()">Revoke link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-overlay dark" id="previewModal" onclick="closeModal('previewModal')">
+  <div class="preview-box" onclick="event.stopPropagation()">
+    <div class="preview-header">
+      <span id="previewName"></span>
+      <div style="display:flex;gap:8px">
+        <button class="btn-ghost sm" onclick="downloadCurrentFile()">⬇ Download</button>
+        <button onclick="closeModal('previewModal')">✕</button>
+      </div>
+    </div>
+    <div class="preview-body" id="previewBody"></div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal" onclick="closeModal('settingsModal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3>Settings</h3><button onclick="closeModal('settingsModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="settings-section">
+        <label>Display name</label>
+        <input type="text" id="settingName" class="modal-input" placeholder="Your name"/>
+      </div>
+      <div class="settings-section">
+        <label>Change password</label>
+        <input type="password" id="settingCurrPw" class="modal-input" placeholder="Current password" style="margin-bottom:8px"/>
+        <input type="password" id="settingNewPw" class="modal-input" placeholder="New password (min 6 chars)"/>
+      </div>
+      <div id="settingsMsg" class="form-msg"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('settingsModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveSettings()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Context Menu -->
+<div class="ctx-menu" id="ctxMenu" style="display:none">
+  <button id="ctxPreview"  onclick="ctxAction('preview')">👁 Preview</button>
+  <button id="ctxDownload" onclick="ctxAction('download')">⬇ Download</button>
+  <button id="ctxRename"   onclick="ctxAction('rename')">✏️ Rename</button>
+  <button id="ctxStar"     onclick="ctxAction('star')">⭐ Star / Unstar</button>
+  <button id="ctxShare"    onclick="ctxAction('share')">🔗 Share</button>
+  <hr/>
+  <button id="ctxDelete"   onclick="ctxAction('delete')" class="danger">🗑 Move to Trash</button>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

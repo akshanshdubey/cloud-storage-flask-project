@@ -1,0 +1,22 @@
+[Unit]
+Description=CloudVault Flask App (Gunicorn)
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/home/ubuntu/cloud-storage-flask
+EnvironmentFile=/home/ubuntu/cloud-storage-flask/.env
+ExecStart=/home/ubuntu/cloud-storage-flask/venv/bin/gunicorn \
+    --workers 3 \
+    --bind 127.0.0.1:5000 \
+    --timeout 300 \
+    --access-logfile /var/log/cloudvault/access.log \
+    --error-logfile /var/log/cloudvault/error.log \
+    wsgi:app
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudVault – Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div class="auth-bg">
+    <div class="auth-left">
+      <div class="brand">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="12" fill="#5F6DF0"/>
+          <path d="M10 26c0-4.4 3.6-8 8-8h4a6 6 0 0 0 0-12H14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="28" cy="26" r="6" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="2.5"/>
+          <path d="M26 26l1.5 1.5L30 24" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>CloudVault</span>
+      </div>
+      <div class="hero-text">
+        <h1>Your files,<br/><span>everywhere.</span></h1>
+        <p>Enterprise-grade cloud storage with powerful sharing, smart organization, and real AWS S3 reliability.</p>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item"><span class="feat-icon">🔒</span> End-to-end secure uploads</div>
+        <div class="feature-item"><span class="feat-icon">📁</span> Folders, tags &amp; smart search</div>
+        <div class="feature-item"><span class="feat-icon">🔗</span> Shareable links with expiry</div>
+        <div class="feature-item"><span class="feat-icon">☁️</span> 5 GB free storage</div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-card">
+
+        <!-- TABS -->
+        <div class="auth-tabs">
+          <button class="tab-btn active" id="tabLogin">Sign In</button>
+          <button class="tab-btn" id="tabRegister">Sign Up</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="loginPanel">
+          <div class="google-btn-wrap">
+            <div id="g_id_onload"
+              data-client_id="YOUR_GOOGLE_CLIENT_ID"
+              data-callback="handleGoogleLogin"
+              data-auto_prompt="false">
+            </div>
+            <div class="g_id_signin"
+              data-type="standard"
+              data-shape="rectangular"
+              data-theme="outline"
+              data-text="signin_with"
+              data-size="large"
+              data-logo_alignment="left"
+              data-width="340">
+            </div>
+          </div>
+          <div class="divider"><span>or continue with email</span></div>
+
+          <form id="loginForm" novalidate>
+            <div class="field-group">
+              <label>Email address</label>
+              <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" required />
+            </div>
+            <div class="field-group">
+              <label>Password</label>
+              <div class="pw-wrap">
+                <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required />
+                <button type="button" class="pw-toggle" id="loginPwToggle">👁</button>
+              </div>
+            </div>
+            <div id="loginError" class="form-error"></div>
+            <button type="submit" class="btn-primary" id="loginBtn">
+              <span class="btn-label">Sign In</span>
+              <span class="btn-loader" style="display:none">⏳</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div id="registerPanel" style="display:none">
+          <div class="google-btn-wrap">
+            <div class="g_id_signin"
+              data-type="standard"
+              data-shape="rectangular"
+              data-theme="outline"
+              data-text="signup_with"
+              data-size="large"
+              data-logo_alignment="left"
+              data-width="340">
+            </div>
+          </div>
+          <div class="divider"><span>or register with email</span></div>
+
+          <form id="registerForm" novalidate>
+            <div class="field-group">
+              <label>Full name</label>
+              <input type="text" id="regName" placeholder="John Doe" autocomplete="name" required />
+            </div>
+            <div class="field-group">
+              <label>Email address</label>
+              <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email" required />
+            </div>
+            <div class="field-group">
+              <label>Password</label>
+              <div class="pw-wrap">
+                <input type="password" id="regPassword" placeholder="Min. 6 characters" autocomplete="new-password" required />
+                <button type="button" class="pw-toggle" id="regPwToggle">👁</button>
+              </div>
+            </div>
+            <div id="registerError" class="form-error"></div>
+            <button type="submit" class="btn-primary" id="registerBtn">
+              <span class="btn-label">Create Account</span>
+              <span class="btn-loader" style="display:none">⏳</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- OTP VERIFICATION PANEL -->
+        <div id="otpPanel" style="display:none">
+          <div class="otp-header">
+            <div class="otp-icon-wrap">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="10" fill="rgba(95,109,240,0.15)"/>
+                <path d="M10 16.5l4 4 8-8" stroke="#5F6DF0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h2 class="otp-title">Check your inbox</h2>
+            <p class="otp-subtitle">We've sent a 6-digit verification code to<br/><strong id="otpEmailDisplay"></strong></p>
+          </div>
+
+          <div class="otp-inputs-wrap">
+            <div class="otp-inputs" id="otpInputs">
+              <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" />
+              <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" />
+              <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" />
+              <span class="otp-sep">—</span>
+              <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" />
+              <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" />
+              <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" />
+            </div>
+          </div>
+
+          <div id="otpError" class="form-error"></div>
+
+          <button class="btn-primary" id="otpVerifyBtn" disabled>
+            <span class="btn-label">Verify &amp; Activate</span>
+          </button>
+
+          <div class="otp-resend-row">
+            <span class="otp-resend-text">Didn't receive it?</span>
+            <button class="otp-resend-btn" id="otpResendBtn" disabled>
+              Resend code <span id="otpCountdown"></span>
+            </button>
+          </div>
+
+          <button class="otp-back-btn" id="otpBackBtn">← Back to Sign Up</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>

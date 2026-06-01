@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CloudVault – Shared File</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Inter",sans-serif;background:#0F1117;color:#E8EAF6;min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .card{background:#1A1D2E;border:1px solid #2A2D3E;border-radius:20px;padding:48px 40px;max-width:440px;width:90%;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,0.5)}
+    .brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:32px;font-size:18px;font-weight:700}
+    .file-icon{font-size:72px;margin-bottom:16px}
+    .file-name{font-size:20px;font-weight:600;margin-bottom:8px;word-break:break-all}
+    .file-meta{font-size:14px;color:#6B6F88;margin-bottom:32px;line-height:1.8}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;background:#5F6DF0;border:none;border-radius:10px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;transition:background 0.2s;font-family:"Inter",sans-serif}
+    .btn:hover{background:#4A58D4}
+    .expired{color:#EF4444;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:16px;margin-top:20px}
+    .loading{color:#6B6F88}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#5F6DF0"/><path d="M10 26c0-4.4 3.6-8 8-8h4a6 6 0 0 0 0-12H14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="28" cy="26" r="6" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="2.5"/><path d="M26 26l1.5 1.5L30 24" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      CloudVault
+    </div>
+
+    <div id="content" class="loading">Loading file info…</div>
+  </div>
+
+  <script>
+    const API = "http://localhost:5000/api";
+    const token = location.pathname.split("/").pop() || new URLSearchParams(location.search).get("token");
+
+    const fileIcons = (mime="",ext="")=>{
+      if(mime.startsWith("image/")) return "🖼️";
+      if(mime.startsWith("video/")) return "🎬";
+      if(mime.startsWith("audio/")) return "🎵";
+      if(mime.includes("pdf"))     return "📄";
+      if(mime.includes("word"))    return "📝";
+      if(mime.includes("excel"))   return "📊";
+      if(mime.includes("zip")||mime.includes("rar")) return "🗜️";
+      return "📁";
+    };
+
+    const fmtSize = b => {
+      if(!b) return "—";
+      if(b<1024) return b+" B";
+      if(b<1048576) return (b/1024).toFixed(1)+" KB";
+      if(b<1073741824) return (b/1048576).toFixed(1)+" MB";
+      return (b/1073741824).toFixed(2)+" GB";
+    };
+
+    (async()=>{
+      const el = document.getElementById("content");
+      try {
+        const r = await fetch(`${API}/files/public/${token}/info`);
+        const data = await r.json();
+
+        if(!r.ok){
+          el.innerHTML = `<div class="expired">⛔ ${data.message || "Invalid link"}</div>`;
+          return;
+        }
+
+        const f = data.file;
+        const icon = fileIcons(f.mimeType, "");
+        const expiry = f.expiry ? `Expires ${new Date(f.expiry).toLocaleDateString()}` : "No expiry";
+
+        el.innerHTML = `
+          <div class="file-icon">${icon}</div>
+          <div class="file-name">${f.name}</div>
+          <div class="file-meta">
+            Size: ${fmtSize(f.size)}<br/>
+            Shared by: ${f.owner?.name || "Unknown"}<br/>
+            Downloads: ${f.downloadCount}<br/>
+            ${expiry}
+          </div>
+          <a class="btn" href="${API}/files/public/${token}" target="_blank">⬇ Download File</a>
+        `;
+      } catch(e) {
+        el.innerHTML = `<div class="expired">⛔ Could not load file info.</div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

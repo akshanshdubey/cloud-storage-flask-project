@@ -1,0 +1,421 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #5F6DF0;
+  --primary-dark: #4A58D4;
+  --bg: #0F1117;
+  --surface: #1A1D2E;
+  --border: #2A2D3E;
+  --text: #E8EAF6;
+  --muted: #8A8FA8;
+  --error: #FF5B5B;
+  --radius: 12px;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── Layout ─────────────────────────────────── */
+.auth-bg {
+  display: flex;
+  min-height: 100vh;
+}
+
+.auth-left {
+  flex: 1;
+  background: linear-gradient(135deg, #1a1d2e 0%, #0f1117 60%, #151830 100%);
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-left::before {
+  content: "";
+  position: absolute;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(95,109,240,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.auth-right {
+  width: 500px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 50px;
+  border-left: 1px solid var(--border);
+}
+
+/* ── Brand ──────────────────────────────────── */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 60px;
+}
+
+.brand span {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+/* ── Hero ───────────────────────────────────── */
+.hero-text {
+  margin-bottom: 48px;
+}
+
+.hero-text h1 {
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -2px;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+
+.hero-text h1 span {
+  background: linear-gradient(90deg, #5F6DF0, #A78BFA);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-text p {
+  font-size: 17px;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 420px;
+}
+
+/* ── Feature list ───────────────────────────── */
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: #B0B4CC;
+}
+
+.feat-icon { font-size: 18px; }
+
+/* ── Auth Card ──────────────────────────────── */
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+}
+
+/* ── Tabs ───────────────────────────────────── */
+.auth-tabs {
+  display: flex;
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 28px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: "Inter", sans-serif;
+}
+
+.tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(95,109,240,0.35);
+}
+
+/* ── Google Button area ─────────────────────── */
+.google-btn-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+/* ── Divider ────────────────────────────────── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.divider span {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ── Form fields ────────────────────────────── */
+.field-group {
+  margin-bottom: 16px;
+}
+
+.field-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.field-group input {
+  width: 100%;
+  padding: 11px 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+  transition: border-color 0.2s;
+  outline: none;
+}
+
+.field-group input:focus {
+  border-color: var(--primary);
+  background: rgba(95,109,240,0.06);
+}
+
+.field-group input::placeholder { color: #4A4D63; }
+
+/* ── Password wrap ──────────────────────────── */
+.pw-wrap {
+  position: relative;
+}
+
+.pw-wrap input { padding-right: 42px; }
+
+.pw-toggle {
+  position: absolute;
+  right: 12px; top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1;
+}
+
+/* ── Error ──────────────────────────────────── */
+.form-error {
+  font-size: 13px;
+  color: var(--error);
+  background: rgba(255,91,91,0.1);
+  border: 1px solid rgba(255,91,91,0.25);
+  border-radius: 7px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  display: none;
+}
+
+/* ── Primary Button ─────────────────────────── */
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  background: var(--primary);
+  border: none;
+  border-radius: 9px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: "Inter", sans-serif;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 4px;
+}
+
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ── Responsive ─────────────────────────────── */
+@media (max-width: 900px) {
+  .auth-left { display: none; }
+  .auth-right { width: 100%; border-left: none; }
+}
+
+/* ── OTP Panel ──────────────────────────────────── */
+.otp-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.otp-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  background: rgba(95,109,240,0.1);
+  border: 1px solid rgba(95,109,240,0.25);
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+
+.otp-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+
+.otp-subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.otp-subtitle strong {
+  color: #A78BFA;
+  font-weight: 600;
+}
+
+/* ── OTP digit inputs ───────────────────────────── */
+.otp-inputs-wrap {
+  margin-bottom: 20px;
+}
+
+.otp-inputs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.otp-digit {
+  width: 48px;
+  height: 58px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(255,255,255,0.04);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+  caret-color: var(--primary);
+  font-family: "Inter", sans-serif;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.otp-digit:focus {
+  border-color: var(--primary);
+  background: rgba(95,109,240,0.08);
+  box-shadow: 0 0 0 3px rgba(95,109,240,0.18);
+}
+
+.otp-digit.filled {
+  border-color: #A78BFA;
+  background: rgba(167,139,250,0.07);
+}
+
+.otp-digit.error {
+  border-color: var(--error);
+  background: rgba(255,91,91,0.06);
+  animation: shake 0.35s ease;
+}
+
+.otp-sep {
+  font-size: 20px;
+  color: var(--border);
+  margin: 0 2px;
+  user-select: none;
+}
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  60%      { transform: translateX(6px); }
+}
+
+/* ── Resend / Back ──────────────────────────────── */
+.otp-resend-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.otp-resend-text {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.otp-resend-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: "Inter", sans-serif;
+  padding: 0;
+  transition: color 0.2s;
+}
+
+.otp-resend-btn:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.otp-resend-btn:not(:disabled):hover {
+  color: #A78BFA;
+}
+
+#otpCountdown {
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.otp-back-btn {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: "Inter", sans-serif;
+  padding: 6px 0;
+  transition: color 0.2s;
+}
+
+.otp-back-btn:hover { color: var(--text); }
